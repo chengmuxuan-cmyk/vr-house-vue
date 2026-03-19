@@ -1,8 +1,8 @@
-{
+﻿{
   "name": "vr-house-vue",
   "version": "1.0.0",
   "type": "module",
-  "description": "VR 鍏ㄦ櫙婕父绯荤粺 - 鍩轰簬 Vue 3 + Three.js",
+  "description": "VR 全景漫游系统 - 基于 Vue 3 + Three.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -28,3 +28,4 @@
     "vue-eslint-parser": "^10.1.1"
   }
 }
+
