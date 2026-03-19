@@ -26,6 +26,7 @@ export function useThreeScene(options = {}) {
 
   const mouse = ref(new THREE.Vector2())
 
+  // 初始化 renderer/scene/camera/controls，返回是否成功
   const init = async (canvas) => {
     const targetCanvas = canvas || canvasRef.value
 
@@ -34,6 +35,7 @@ export function useThreeScene(options = {}) {
       return false
     }
 
+    // 释放旧 renderer，避免 WebGL 上下文泄漏
     if (renderer) {
       renderer.dispose()
       renderer.forceContextLoss()
@@ -80,6 +82,7 @@ export function useThreeScene(options = {}) {
       controls.maxPolarAngle = Math.PI
       controls.update()
 
+      // 用于热点射线检测
       raycaster = new THREE.Raycaster()
 
       window.addEventListener('resize', onResize)
@@ -92,6 +95,7 @@ export function useThreeScene(options = {}) {
     }
   }
 
+  // 维护画布尺寸与相机比例
   const onResize = () => {
     sizes.value.width = window.innerWidth
     sizes.value.height = window.innerHeight
@@ -103,6 +107,7 @@ export function useThreeScene(options = {}) {
     }
   }
 
+  // 记录鼠标 NDC 坐标（-1 ~ 1）
   const onMouseMove = (event) => {
     mouse.value.x = (event.clientX / sizes.value.width) * 2 - 1
     mouse.value.y = -(event.clientY / sizes.value.height) * 2 + 1
@@ -117,6 +122,7 @@ export function useThreeScene(options = {}) {
   const getSizes = () => sizes.value
   const getCurrentRoom = () => initialSceneId
 
+  // 释放事件与 WebGL 资源
   const dispose = () => {
     window.removeEventListener('resize', onResize)
     window.removeEventListener('mousemove', onMouseMove)

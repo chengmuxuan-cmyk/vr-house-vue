@@ -20,6 +20,7 @@ export default class SceneManager {
     const cubeTextureLoader = new THREE.CubeTextureLoader()
     const sceneList = Object.values(this.sceneRegistry).sort((a, b) => (a.order || 0) - (b.order || 0))
 
+    // 预加载所有场景立方体贴图，避免切换时黑屏
     return Promise.all(sceneList.map((sceneMeta) => this._loadSingleRoom(sceneMeta, cubeTextureLoader))).then(() => undefined)
   }
 
@@ -58,6 +59,7 @@ export default class SceneManager {
 
     debug.scene(`切换到场景：${targetRoom.name}`)
 
+    // 无相机或禁用动画时直接替换背景
     if (!animate || !this.camera || !this.controls) {
       this.scene.background = targetRoom.background
       this.currentRoomId = roomId
@@ -97,6 +99,7 @@ export default class SceneManager {
     await this._animateCamera(leaveConfig.position, leaveConfig.target, duration / 2)
 
     debug.animation('第二步：切换到目标场景进入视角', enterConfig)
+    // 切换背景后再进入新场景视角
     this.scene.background = this.rooms[roomId].background
     await this._animateCamera(enterConfig.position, enterConfig.target, duration / 2)
 
@@ -107,6 +110,7 @@ export default class SceneManager {
   async _animateIntoRoom(roomId, duration) {
     const enterConfig = this._getCameraConfig(roomId, 'enter')
 
+    // 首次进入场景时直接应用背景再做视角动画
     this.scene.background = this.rooms[roomId].background
     await this._animateCamera(enterConfig.position, enterConfig.target, duration)
     this.currentRoomId = roomId
@@ -138,6 +142,7 @@ export default class SceneManager {
       return
     }
 
+    // 按当前镜头与目标距离设置缩放范围，避免穿模或过度拉远
     const distance = this.camera.position.distanceTo(this.controls.target)
     if (!Number.isFinite(distance) || distance <= 0) {
       return

@@ -8,9 +8,11 @@
   sceneAppConfig,
 } from '@/config/sceneConfig'
 
+// 数据源可切换：config(本地) 或 api(远端)
 const DATA_SOURCE = import.meta.env.VITE_SCENE_DATA_SOURCE || 'config'
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/vr'
 
+// 统一的 API 请求封装
 async function requestJson(path, init) {
   const response = await fetch(`${API_BASE_URL}${path}`, init)
   if (!response.ok) {
@@ -19,6 +21,7 @@ async function requestJson(path, init) {
   return response.json()
 }
 
+// 本地配置组装为运行时结构
 function buildLocalRuntimeConfig() {
   return {
     source: 'config',
@@ -28,6 +31,7 @@ function buildLocalRuntimeConfig() {
   }
 }
 
+// 远端配置拉取与标准化
 async function fetchApiRuntimeConfig() {
   const payload = await requestJson('/runtime-config')
   const apiScenes = Object.fromEntries(
@@ -42,6 +46,7 @@ async function fetchApiRuntimeConfig() {
   }
 }
 
+// 根据数据源加载运行时配置，失败时回退到本地配置
 export async function loadSceneRuntimeConfig() {
   if (DATA_SOURCE !== 'api') {
     return buildLocalRuntimeConfig()
@@ -55,6 +60,7 @@ export async function loadSceneRuntimeConfig() {
   }
 }
 
+// 加载指定场景的热点数据
 export async function loadSceneHotspots(sceneId, sceneRegistry = sceneConfig) {
   if (DATA_SOURCE !== 'api') {
     return getSceneHotspots(sceneId, sceneRegistry)
@@ -69,6 +75,7 @@ export async function loadSceneHotspots(sceneId, sceneRegistry = sceneConfig) {
   }
 }
 
+// 加载场景头部文案
 export async function loadSceneHeader(sceneId, sceneRegistry = sceneConfig) {
   if (DATA_SOURCE !== 'api') {
     return getAppHeader(sceneId, sceneRegistry)

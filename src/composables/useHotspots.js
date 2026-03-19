@@ -5,9 +5,12 @@
 import { computed, ref } from 'vue'
 import * as THREE from 'three'
 
+// 遮挡检测节流：避免每帧都做射线检测影响性能
 const OCCLUSION_INTERVAL = 100
+// 仅指定方向的热点，会在相机前方该距离处创建锚点
 const DIRECTION_RENDER_DISTANCE = 10
 
+// 克隆热点数据，避免运行时直接改写原始配置
 function cloneHotspot(point, roomId) {
   return {
     ...point,
@@ -51,6 +54,7 @@ export function useHotspots(options = {}) {
     initHotspotsFromData(initialHotspots)
   }
 
+  // 仅渲染当前房间的热点
   const visibleHotspots = computed(() => hotspots.value.filter((hotspot) => hotspot.roomId === getCurrentRoom?.()))
 
   function initHotspots(roomsData) {
@@ -95,6 +99,7 @@ export function useHotspots(options = {}) {
     }
 
     roomHotspots.forEach((point) => {
+      // 方向型热点：不固定在场景坐标，固定在相机前方
       const hasDirectionAnchor = point.direction instanceof THREE.Vector3
       const anchorDirection = hasDirectionAnchor ? point.direction.clone().normalize() : null
       const anchor = hasDirectionAnchor
@@ -106,10 +111,12 @@ export function useHotspots(options = {}) {
         return
       }
 
+      // NDC -> 屏幕坐标映射
       const ndc = anchor.clone().project(camera)
       const isOutsideFrustum = ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1
 
       let isOccluded = point._occluded || false
+      // 仅对“位置型热点”做遮挡检测，方向型热点不检测
       if (!hasDirectionAnchor && !isOutsideFrustum && shouldCheckOcclusion) {
         const direction = anchor.clone().sub(camera.position).normalize()
         const pointDistance = anchor.distanceTo(camera.position)

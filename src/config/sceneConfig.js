@@ -1,11 +1,13 @@
 ﻿import * as THREE from 'three'
 import { appUiConfig } from './appConfig.js'
 
+// 默认视角：当场景缺失 enter/leave 配置时兜底
 export const DEFAULT_CAMERA = {
   position: { x: 0, y: 0, z: 2 },
   target: { x: 0, y: 0, z: 0 },
 }
 
+// 热点样式默认值（可被单个热点覆盖）
 export const HOTSPOT_STYLE_BY_TYPE = {
   info: {
     size: 80,
@@ -29,6 +31,7 @@ export const sceneAppConfig = {
   header: appUiConfig.header,
 }
 
+// 本地场景配置源（若启用 API，可由服务端覆盖）
 const rawSceneConfig = {
   office: {
     id: 'office',
@@ -147,6 +150,7 @@ export function cloneVector3(value) {
   return value instanceof THREE.Vector3 ? value.clone() : null
 }
 
+// 统一热点字段与默认值，兼容多来源数据结构
 export function normalizeHotspot(sceneId, hotspot) {
   const type = hotspot.type || 'info'
   const style = {
@@ -172,6 +176,7 @@ export function normalizeHotspot(sceneId, hotspot) {
   }
 }
 
+// 将场景中的热点全部标准化
 export function normalizeScene(scene) {
   return {
     ...scene,
@@ -179,6 +184,7 @@ export function normalizeScene(scene) {
   }
 }
 
+// 将场景配置转为 { [id]: scene } 结构，便于查找
 export function buildSceneRegistry(sourceScenes = rawSceneConfig) {
   return Object.fromEntries(
     Object.entries(sourceScenes).map(([sceneId, scene]) => [sceneId, normalizeScene(scene)]),
@@ -249,6 +255,7 @@ export function getAllPanoramaImages(sceneRegistry = sceneConfig) {
   return Object.values(sceneRegistry).flatMap((scene) => scene.panoramaImages || [])
 }
 
+// 基础配置校验，辅助在开发期发现缺失配置
 export function validateSceneConfig(sceneRegistry = sceneConfig) {
   const errors = []
 

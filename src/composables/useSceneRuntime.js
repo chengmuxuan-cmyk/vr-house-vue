@@ -4,6 +4,7 @@ import SceneManager from '@/core/SceneManager'
 import { getAppHeader, getDefaultSceneId } from '@/config/sceneConfig'
 import sceneService from '@/services/sceneService'
 
+// 深拷贝热点数据，避免后续运行时修改污染原始配置
 function cloneHotspots(items = []) {
   return items.map((item) => ({
     ...item,
@@ -17,6 +18,7 @@ function cloneHotspots(items = []) {
   }))
 }
 
+// 将相机与场景 enter 视角同步，保证首次进入时视角正确
 function syncCameraToScene(camera, controls, sceneConfig) {
   const enterCamera = sceneConfig?.camera?.enter
   if (!camera || !controls || !enterCamera) {
@@ -66,6 +68,7 @@ export function useSceneRuntime(options = {}) {
 
   const hotspots = computed(() => hotspotSystemRef.value?.hotspots?.value || [])
 
+  // 运行时配置只拉一次，后续复用缓存
   async function ensureRuntimeConfig() {
     if (Object.keys(sceneRegistry.value).length > 0) {
       return sceneRegistry.value
@@ -86,6 +89,7 @@ export function useSceneRuntime(options = {}) {
     return sceneRegistry.value
   }
 
+  // 统一从 config / api 拉取热点，并转换为运行时副本
   async function resolveSceneHotspots(roomId) {
     const registry = await ensureRuntimeConfig()
     const sceneHotspots = await sceneService.loadSceneHotspots(roomId, registry)
@@ -93,6 +97,7 @@ export function useSceneRuntime(options = {}) {
     return cloneHotspots(sceneHotspots)
   }
 
+  // 创建热点系统，并在初始化时装载当前场景热点
   async function createHotspotSystem({ scene, camera, getRaycaster, getSizes }) {
     const hotspotSystem = useHotspots({
       getCamera: () => camera,
@@ -113,6 +118,7 @@ export function useSceneRuntime(options = {}) {
     return hotspotSystem
   }
 
+  // 初始化场景运行时：加载场景贴图、创建热点系统、同步相机
   async function initializeSceneRuntime({ scene, camera, controls, getRaycaster, getSizes }) {
     const registry = await ensureRuntimeConfig()
     syncCameraToScene(camera, controls, registry[currentRoom.value])
@@ -138,6 +144,7 @@ export function useSceneRuntime(options = {}) {
     return { sceneManager, hotspotSystem }
   }
 
+  // 切换房间并更新热点（带过渡）
   async function switchRoom(roomId) {
     if (!sceneManagerRef.value || currentRoom.value === roomId) {
       return
